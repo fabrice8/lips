@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com) · Versioning: [SemVer](h
 
 ## [Unreleased]
 
+### Fixed
+
+- A bound attribute was written on the DOM each time its bind ran, equal
+  or not, so an `<iframe>` whose template drew again for any other bind
+  (its part handed whole, a title changed) loaded its document again:
+  setting `src`, even to what it holds, navigates. An equal write is no
+  longer made, as the Lynx background host already dropped them
+  (lips#50), and an attribute not there is not removed again. A form
+  control still shows its bound value, where the reader changed it.
+
 ## [0.7.1] — 2026-11-27
 
 ### Fixed

@@ -63,6 +63,55 @@ describe('form controls: what shows is the property', () => {
   })
 })
 
+describe('an attribute written again to what it holds', () => {
+  /** What a part is drawn from, handed whole each time: every bind on it runs again, its values equal or not. */
+  const part = ( src: string, title: string ) => ({ src, title })
+
+  it('is not written: a frame is not loaded again when what it is drawn from is handed again', async () => {
+    const c = lips.render('frame-a', { state: { part: part( 'https://example.test/a', 'one' ) }, default: '<iframe src=state.part.src title=state.part.title></iframe>' }).appendTo('#app')
+    const frame = q('iframe') as HTMLIFrameElement
+    const writes: string[] = []
+    const set = frame.setAttribute.bind( frame )
+    frame.setAttribute = ( name: string, value: string ) => { writes.push( name ); set( name, value ) }
+    const loaded = frame.contentWindow
+
+    c.state.part = part( 'https://example.test/a', 'two' )
+    await turn()
+    expect( writes ).toEqual([ 'title' ])
+    expect( frame.contentWindow ).toBe( loaded )
+
+    c.state.part = part( 'https://example.test/b', 'two' )
+    await turn()
+    expect( writes ).toEqual([ 'title', 'src' ])
+    expect( frame.getAttribute('src') ).toBe('https://example.test/b')
+  })
+
+  it('is not removed where it is not there, and is removed where it is', async () => {
+    const c = lips.render('frame-b', { state: { p: { title: null as string | null } }, default: '<p title=state.p.title>x</p>' }).appendTo('#app')
+    const el = q('p') as HTMLElement
+    const removed: string[] = []
+    const remove = el.removeAttribute.bind( el )
+    el.removeAttribute = ( name: string ) => { removed.push( name ); remove( name ) }
+    c.state.p = { title: null }
+    await turn()
+    expect( removed ).toEqual([])
+    c.state.p = { title: 'here' }
+    await turn()
+    c.state.p = { title: null }
+    await turn()
+    expect([ removed, el.hasAttribute('title') ]).toEqual([ [ 'title' ], false ])
+  })
+
+  it('still shows a form control\'s value as bound, where the reader changed what it shows', async () => {
+    const c = lips.render('form-z', { state: { f: { q: 'a' } }, default: '<input value=state.f.q/>' }).appendTo('#app')
+    const input = q('input') as HTMLInputElement
+    input.value = 'typed'
+    c.state.f = { q: 'a' }
+    await turn()
+    expect([ input.value, input.getAttribute('value') ]).toEqual([ 'a', 'a' ])
+  })
+})
+
 describe('style= under a content security policy', () => {
   /**
    * A policy with no `'unsafe-inline'` in `style-src` refuses a style

@@ -182,9 +182,18 @@ export const domHost: Host<Node> = {
       return
     }
 
-    value === null
-      ? ( el as Element ).removeAttribute( name )
-      : ( el as Element ).setAttribute( name, value )
+    /**
+     * An equal write is not made. Writing an attribute is not always idle:
+     * an `<iframe>`'s `src` set, even to what it holds, loads its document
+     * again (HTML, "process the iframe attributes"), so a frame whose
+     * component drew again for any other bind was reloaded each time. The
+     * Lynx background host drops equal writes too (lips#50). What a form
+     * control shows is still written below: the reader may have changed it.
+     */
+    if( ( el as Element ).getAttribute( name ) !== value )
+      value === null
+        ? ( el as Element ).removeAttribute( name )
+        : ( el as Element ).setAttribute( name, value )
 
     /**
      * A form control shows its PROPERTY: the attribute is only where it
