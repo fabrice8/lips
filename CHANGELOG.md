@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com) · Versioning: [SemVer](h
 
 ## [Unreleased]
 
+## [0.7.2] — 2026-12-02
+
 ### Fixed
 
 - A bound attribute was written on the DOM each time its bind ran, equal
