@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com) · Versioning: [SemVer](h
 
 ## [Unreleased]
 
+## [0.7.3] — 2026-12-17
+
 ### Added
 
 - A menu's `title`: `<popover-menu title=… heading="…">` draws it at the
