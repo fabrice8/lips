@@ -329,6 +329,29 @@ describe('menu', () => {
     expect( [ ...document.querySelectorAll('.cell') ].map( c => c.textContent ) ).toEqual([ 'Edit*', 'Copy', 'Cut', 'Delete' ])
   })
 
+  it('draws its title at the head of the popup, outside the list, and names the list by it', async () => {
+    app = lips.render( 'titled', {
+      state: { open: true, items: ITEMS },
+      handler: { setOpen( o: boolean ){ ( this as any ).state.open = o } },
+      default: `<popover open=state.open on-change( setOpen )>
+        <popover-trigger haspopup="menu"><span>Actions</span></popover-trigger>
+        <popover-menu items=state.items title="PO-0001" heading="head" item="row"/>
+      </popover>`
+    })
+    app.appendTo('#app')
+    await settle( () => !!panel() && !!q('.head') )
+    const head = q('.head')!
+    expect( [ head.textContent, head.closest('[role="menu"]'), head.nextElementSibling ] ).toEqual([ 'PO-0001', null, panel() ])
+    expect( panel()!.getAttribute('aria-labelledby') ).toBe( head.id )
+  })
+
+  it('untitled, is named by its trigger and draws nothing above its list', async () => {
+    ;( await menuButton() ).click()
+    await settle( () => !!panel() )
+    expect( panel()!.getAttribute('aria-labelledby') ).toMatch( /-trigger$/ )
+    expect( panel()!.previousElementSibling ).toBe( null )
+  })
+
   it('moves and types past disabled items, and says when nothing can be reached', () => {
     const none: MenuItem[] = [ { id: 'a', label: 'A', disabled: true } ]
     expect( move( ITEMS, 0, 1 ) ).toBe( 2 )
