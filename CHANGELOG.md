@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com) · Versioning: [SemVer](h
 
 ## [Unreleased]
 
+### Added
+
+- A menu's `title`: `<popover-menu title=… heading="…">` draws it at the
+  head of the popup, above the list and outside it, and the list is named
+  by it in place of its trigger. So a sheet from a phone's foot says what
+  it acts on, where its trigger says only "Actions".
+
 ## [0.7.2] — 2026-12-02
 
 ### Fixed

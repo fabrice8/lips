@@ -26,6 +26,12 @@
  *
  * The active item has the class `is-active`; a disabled one,
  * `aria-disabled` and `is-disabled`.
+ *
+ * A `title` is drawn at the head of the popup, above the list and outside
+ * it, with the class `heading` gives it, and names the list in place of
+ * the trigger: what the menu acts on, where the trigger says only
+ * "Actions", as a sheet from a phone's foot shows it.
+ * `<popover-menu items=… title=record.name heading="menu-title" …/>`
  */
 import type { Plugin } from '../types'
 import { popover, type PopoverApi } from './popover'
@@ -69,8 +75,10 @@ export const menu: Plugin = {
           partOf( this ).set( false )
         }
       },
-      default: `<popover-content of=input.of class=input.class popup="content">
-  <popover-menu-list of=input.of items=input.items item=input.item row=input.renderer on-choose( choose )/>
+      default: `<let p={ input.of || context.popover }/>
+<popover-content of=input.of class=input.class popup="content">
+  <if( input.title )><div id="{p.id}-title" class=input.heading>{input.title}</div></if>
+  <popover-menu-list of=input.of items=input.items item=input.item row=input.renderer titled=!!input.title on-choose( choose )/>
 </popover-content>`
     },
 
@@ -107,7 +115,7 @@ export const menu: Plugin = {
         }
       },
       default: `<let p={ input.of || context.popover }/>
-<div id=p.id role="menu" aria-labelledby="{p.id}-trigger" aria-activedescendant=( state.active >= 0 ? p.id + '-' + input.items[ state.active ].id : null ) tabindex="-1" @ref="el" on-keydown( key )>
+<div id=p.id role="menu" aria-labelledby=( input.titled ? p.id + '-title' : p.id + '-trigger' ) aria-activedescendant=( state.active >= 0 ? p.id + '-' + input.items[ state.active ].id : null ) tabindex="-1" @ref="el" on-keydown( key )>
   <for [item, i] in=input.items by="id">
     <div id="{p.id}-{item.id}" role="menuitem" class="{input.item}{state.active === i ? ' is-active' : ''}{item.disabled ? ' is-disabled' : ''}" aria-disabled=( item.disabled ? true : null ) on-click( pick, i )>
       <if( input.row )><{input.row} item=item active=( state.active === i )/></if>
